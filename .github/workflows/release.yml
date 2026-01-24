@@ -23,13 +23,25 @@ jobs:
           VERSION=$(grep -oP 'version = "\K[^"]+' pyproject.toml)
           echo "current=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Bump patch version
+      - name: Get commit message
+        id: commit_msg
+        run: echo "message=$(git log -1 --pretty=%B)" >> $GITHUB_OUTPUT
+
+      - name: Bump version
         id: bump
         run: |
           VERSION="${{ steps.get_version.outputs.current }}"
           IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
-          NEW_PATCH=$((PATCH + 1))
-          NEW_VERSION="$MAJOR.$MINOR.$NEW_PATCH"
+
+          COMMIT_MSG="${{ steps.commit_msg.outputs.message }}"
+          if [[ "$COMMIT_MSG" == *"bump patch"* ]]; then
+            NEW_PATCH=$((PATCH + 1))
+            NEW_VERSION="$MAJOR.$MINOR.$NEW_PATCH"
+          else
+            NEW_MINOR=$((MINOR + 1))
+            NEW_VERSION="$MAJOR.$NEW_MINOR.0"
+          fi
+
           echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
 
           # Update pyproject.toml
@@ -54,3 +66,24 @@ jobs:
           gh release create $TAG --generate-notes --title "$TAG"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Pull latest (with version bump)
+        run: git pull origin main
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Build package
+        run: uv build
+
+      - name: Publish to PyPI
+        run: uv publish --token ${{ secrets.PYPI_PUBLISH_KEY }}
