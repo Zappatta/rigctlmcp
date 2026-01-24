@@ -1,5 +1,8 @@
 # Rigctl MCP Server
 
+[![PyPI version](https://badge.fury.io/py/rigctl-mcp.svg)](https://badge.fury.io/py/rigctl-mcp)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+
 A Model Context Protocol (MCP) server for controlling Software Defined Radio (SDR) applications via the Hamlib rigctl protocol.
 
 ## Overview
@@ -25,8 +28,23 @@ Any application that supports the Hamlib rigctl network protocol:
 
 ## Installation
 
+### Using uvx (recommended)
+
 ```bash
-cd rigctl-mcp
+uvx rigctl-mcp
+```
+
+### Using pip
+
+```bash
+pip install rigctl-mcp
+```
+
+### From source
+
+```bash
+git clone https://github.com/Zappatta/rigctlmcp.git
+cd rigctlmcp
 pip install -e .
 ```
 
@@ -52,8 +70,23 @@ If running the MCP server in Docker, the rigctl server must bind to `0.0.0.0` to
 ### Running the MCP Server
 
 ```bash
-python server.py
+# Using uvx
+uvx rigctl-mcp
+
+# With options
+uvx rigctl-mcp --host 192.168.1.50 --port 4532 --auto-connect
+
+# If installed via pip
+rigctl-mcp
 ```
+
+### CLI Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--host` | `localhost` | Rigctl server host |
+| `--port` | `4532` | Rigctl server port |
+| `--auto-connect` | `false` | Automatically connect on startup |
 
 The server communicates over stdio and can be integrated with MCP-compatible clients.
 
@@ -65,8 +98,8 @@ Add to your MCP client configuration:
 {
   "mcpServers": {
     "rigctl": {
-      "command": "python",
-      "args": ["/path/to/rigctl-mcp/server.py"]
+      "command": "uvx",
+      "args": ["rigctl-mcp", "--auto-connect"]
     }
   }
 }
@@ -80,7 +113,7 @@ Add to your MCP client configuration:
 Connect to a rigctl server.
 
 **Parameters:**
-- `host` (optional): Server address (default: "host.docker.internal" for Docker)
+- `host` (optional): Server address (default: "localhost")
 - `port` (optional): Server port (default: 4532)
 
 **Example:**
