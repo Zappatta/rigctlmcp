@@ -40,7 +40,7 @@ uvx rigctl-mcp
 pip install rigctl-mcp
 ```
 
-### From source
+### From source (development)
 
 ```bash
 git clone https://github.com/Zappatta/rigctlmcp.git
@@ -270,11 +270,16 @@ This server implements the Hamlib rigctl network protocol. Key commands:
 - `AOS` / `\recorder_start` - Start recording
 - `LOS` / `\recorder_stop` - Stop recording
 
-## Testing
+## Testing (Development)
 
-Test scripts are included:
+Test scripts are included for development:
 
 ```bash
+# Clone and install for development
+git clone https://github.com/Zappatta/rigctlmcp.git
+cd rigctlmcp
+pip install -e .
+
 # Test connection and basic commands
 python scripts/tests/test_rigctl.py
 
