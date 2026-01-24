@@ -3,7 +3,7 @@ from setuptools import setup
 
 setup(
     name="rigctl-mcp",
-    version="1.0.1",
+    version="1.1.0",
     description="MCP server for Hamlib rigctl radio control",
     author="Zappatta",
     python_requires=">=3.10",
