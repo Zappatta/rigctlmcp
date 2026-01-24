@@ -243,13 +243,13 @@ Test scripts are included:
 
 ```bash
 # Test connection and basic commands
-python test_rigctl.py
+python scripts/tests/test_rigctl.py
 
 # Test FM tuning
-python test_fm.py
+python scripts/tests/test_fm.py
 
 # Test recording
-python test_recording.py
+python scripts/tests/test_recording.py
 ```
 
 ## Troubleshooting

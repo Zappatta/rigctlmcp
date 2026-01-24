@@ -27,7 +27,7 @@ pip install -e .
 ## Step 3: Test Connection
 
 ```bash
-python test_rigctl.py
+python scripts/tests/test_rigctl.py
 ```
 
 You should see:
@@ -41,7 +41,7 @@ You should see:
 ## Step 4: Try FM Tuning
 
 ```bash
-python test_fm.py
+python scripts/tests/test_fm.py
 ```
 
 Tunes through several FM stations.
@@ -49,7 +49,7 @@ Tunes through several FM stations.
 ## Step 5: Test Recording
 
 ```bash
-python test_recording.py
+python scripts/tests/test_recording.py
 ```
 
 Records 5 seconds of audio.
