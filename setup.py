@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from setuptools import setup, find_packages
+from setuptools import setup
 
 setup(
     name="rigctl-mcp",
@@ -7,7 +7,7 @@ setup(
     description="MCP server for Hamlib rigctl radio control",
     author="Zappatta",
     python_requires=">=3.10",
-    packages=find_packages(),
+    py_modules=["server", "rigctl_client"],
     install_requires=[
         "mcp>=0.1.0",
     ],

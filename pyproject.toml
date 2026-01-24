@@ -33,7 +33,5 @@ Issues = "https://github.com/yourusername/rigctl-mcp/issues"
 [project.scripts]
 rigctl-mcp = "server:main"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["*"]
-exclude = ["tests*", "examples*"]
+[tool.setuptools]
+py-modules = ["server", "rigctl_client"]
