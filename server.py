@@ -6,6 +6,7 @@ This server provides tools to control SDR++ and other Hamlib-compatible
 radio applications via the rigctl network protocol.
 """
 
+import argparse
 import asyncio
 import json
 from typing import Optional
@@ -16,6 +17,11 @@ from rigctl_client import RigctlClient
 app = Server("rigctl-mcp")
 
 client: Optional[RigctlClient] = None
+
+# CLI args (set by main())
+default_host = "localhost"
+default_port = 4532
+auto_connect = False
 
 
 @app.list_tools()
@@ -29,8 +35,8 @@ async def list_tools() -> list[Tool]:
                 "properties": {
                     "host": {
                         "type": "string",
-                        "description": "Rigctl host address (default: host.docker.internal for Docker, localhost otherwise)",
-                        "default": "host.docker.internal"
+                        "description": "Rigctl host address (default: localhost)",
+                        "default": "localhost"
                     },
                     "port": {
                         "type": "integer",
@@ -176,8 +182,8 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     global client
 
     if name == "connect":
-        host = arguments.get("host", "host.docker.internal")
-        port = arguments.get("port", 4532)
+        host = arguments.get("host", default_host)
+        port = arguments.get("port", default_port)
 
         if client and client.socket:
             return [TextContent(
@@ -361,7 +367,20 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     return [TextContent(type="text", text=f"Unknown tool: {name}")]
 
 
-async def main():
+async def _async_main():
+    global client
+
+    # Auto-connect if requested
+    if auto_connect:
+        client = RigctlClient(host=default_host, port=default_port)
+        if client.connect():
+            import sys
+            print(f"Auto-connected to rigctl at {default_host}:{default_port}", file=sys.stderr)
+        else:
+            client = None
+            import sys
+            print(f"Warning: Failed to auto-connect to {default_host}:{default_port}", file=sys.stderr)
+
     from mcp.server.stdio import stdio_server
 
     async with stdio_server() as (read_stream, write_stream):
@@ -372,5 +391,22 @@ async def main():
         )
 
 
+def main():
+    global default_host, default_port, auto_connect
+
+    parser = argparse.ArgumentParser(description="MCP server for Hamlib rigctl radio control")
+    parser.add_argument("--host", default="localhost", help="Rigctl server host (default: localhost)")
+    parser.add_argument("--port", type=int, default=4532, help="Rigctl server port (default: 4532)")
+    parser.add_argument("--auto-connect", action="store_true", help="Automatically connect to rigctl on startup")
+
+    args = parser.parse_args()
+
+    default_host = args.host
+    default_port = args.port
+    auto_connect = args.auto_connect
+
+    asyncio.run(_async_main())
+
+
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
