@@ -41,7 +41,7 @@ class RigctlClient:
             self.socket = None
             logger.info("Disconnected from rigctl")
 
-    def _send_command(self, command: str) -> str:
+    def _send_command(self, command: str, num_lines: int = 1) -> str:
         """Send a command and return the response."""
         if not self.socket:
             raise RuntimeError("Not connected to rigctl server")
@@ -59,8 +59,8 @@ class RigctlClient:
             if not chunk:
                 break
             response += chunk
-            # Check if we have a complete response
-            if b'\n' in response:
+            # Check if we have enough lines
+            if response.count(b'\n') >= num_lines:
                 break
 
         result = response.decode('ascii').strip()
@@ -117,9 +117,9 @@ class RigctlClient:
         try:
             response = self._send_command("m")
             parts = response.split()
-            if len(parts) >= 2:
+            if len(parts) >= 1:
                 mode = parts[0]
-                bandwidth = int(parts[1])
+                bandwidth = int(parts[1]) if len(parts) >= 2 else 0
                 logger.debug(f"Current mode: {mode}, bandwidth: {bandwidth} Hz")
                 return (mode, bandwidth)
             return None
